@@ -187,11 +187,11 @@ export default function TicketDetailsModal({ ticket, isOpen, onClose, onUpdate }
                         <div className="flex items-center space-x-2">
                           <div className="h-6 w-6 bg-blue-100 rounded-full flex items-center justify-center">
                             <span className="text-xs font-medium text-blue-600">
-                              {getInitials(comment.user.firstName, comment.user.lastName)}
+                              {getInitials(comment.user.firstName || "", comment.user.lastName || "")}
                             </span>
                           </div>
                           <span className="text-sm font-medium text-gray-900">
-                            {comment.user.firstName} {comment.user.lastName}
+                            {comment.user.firstName || ""} {comment.user.lastName || ""}
                           </span>
                           <span className="text-xs text-gray-500">
                             {formatTimeAgo(comment.createdAt!)}

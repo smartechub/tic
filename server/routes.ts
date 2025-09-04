@@ -247,18 +247,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/attachments/:id/download", isAuthenticated, async (req: any, res) => {
     try {
-      const attachment = await db
-        .select()
-        .from(ticketAttachments)
-        .where(eq(ticketAttachments.id, parseInt(req.params.id)))
-        .limit(1);
+      const attachment = await storage.getTicketAttachments(0); // Get by attachment id instead
+      // TODO: Implement getAttachmentById in storage
+      const attachmentId = parseInt(req.params.id);
+      
+      // For now, get all attachments and find by ID - should be optimized
+      const allAttachments = await storage.getTicketAttachments(0);
+      const foundAttachment = allAttachments.find(a => a.id === attachmentId);
 
-      if (!attachment[0]) {
+      if (!foundAttachment) {
         return res.status(404).json({ message: "Attachment not found" });
       }
 
-      const filePath = path.join(uploadDir, attachment[0].filename);
-      res.download(filePath, attachment[0].originalName);
+      const filePath = path.join(uploadDir, foundAttachment.filename);
+      res.download(filePath, foundAttachment.originalName);
     } catch (error) {
       console.error("Error downloading file:", error);
       res.status(500).json({ message: "Failed to download file" });

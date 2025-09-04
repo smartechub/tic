@@ -56,7 +56,7 @@ export default function Header({ title = "Dashboard" }: HeaderProps) {
             >
               <div className="h-8 w-8 bg-blue-100 rounded-full flex items-center justify-center">
                 <span className="text-sm font-medium text-blue-600">
-                  {getInitials(user?.firstName, user?.lastName)}
+                  {getInitials(user?.firstName || "", user?.lastName || "")}
                 </span>
               </div>
             </Button>

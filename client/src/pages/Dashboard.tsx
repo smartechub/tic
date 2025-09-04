@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -209,9 +210,9 @@ export default function Dashboard() {
             )}
             <div className="px-6 py-3 bg-gray-50 text-center">
               <Link href="/tickets">
-                <a className="text-sm font-medium text-blue-600 hover:text-blue-500" data-testid="link-view-all-tickets">
+                <div className="text-sm font-medium text-blue-600 hover:text-blue-500 cursor-pointer" data-testid="link-view-all-tickets">
                   View all tickets
-                </a>
+                </div>
               </Link>
             </div>
           </CardContent>

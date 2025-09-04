@@ -107,7 +107,7 @@ export default function UserManagement() {
   }
 
   const filteredUsers = users?.filter(u => 
-    !roleFilter || u.role === roleFilter
+    !roleFilter || roleFilter === "all" || u.role === roleFilter
   ) || [];
 
   const getRoleClass = (role: string) => {
@@ -149,7 +149,7 @@ export default function UserManagement() {
                   <SelectValue placeholder="All Roles" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Roles</SelectItem>
+                  <SelectItem value="all">All Roles</SelectItem>
                   <SelectItem value="admin">Admin</SelectItem>
                   <SelectItem value="agent">IT Support</SelectItem>
                   <SelectItem value="employee">Employee</SelectItem>
@@ -191,7 +191,7 @@ export default function UserManagement() {
                         <div className="flex items-center">
                           <div className="h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
                             <span className="text-sm font-medium text-blue-600">
-                              {getInitials(userItem.firstName, userItem.lastName)}
+                              {getInitials(userItem.firstName || "", userItem.lastName || "")}
                             </span>
                           </div>
                           <div className="ml-4">
@@ -238,7 +238,7 @@ export default function UserManagement() {
                           >
                             Edit
                           </Button>
-                          {userItem.isActive && userItem.id !== user.id && (
+                          {userItem.isActive && userItem.id !== user?.id && (
                             <Button
                               variant="ghost"
                               size="sm"

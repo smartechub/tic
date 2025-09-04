@@ -35,8 +35,8 @@ export default function Sidebar() {
       <nav className="flex-1 px-4 py-4 space-y-1" data-testid="sidebar-navigation">
         {navigation.map((item) => (
           <Link key={item.name} href={item.href}>
-            <a
-              className={`flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+            <div
+              className={`flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
                 item.current
                   ? "bg-blue-50 text-blue-700 border-r-2 border-blue-700"
                   : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
@@ -45,16 +45,16 @@ export default function Sidebar() {
             >
               <i className={`${item.icon} mr-3`}></i>
               {item.name}
-            </a>
+            </div>
           </Link>
         ))}
         
         <div className="pt-4 mt-4 border-t border-gray-200">
           <Link href="/settings">
-            <a className="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors">
+            <div className="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors cursor-pointer">
               <i className="fas fa-cog mr-3"></i>
               Settings
-            </a>
+            </div>
           </Link>
         </div>
       </nav>

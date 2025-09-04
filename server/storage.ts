@@ -176,7 +176,17 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getTickets(filters = {}): Promise<{ tickets: TicketWithRelations[]; total: number }> {
+  async getTickets(filters: {
+    status?: string;
+    team?: string;
+    assignedToId?: string;
+    createdById?: string;
+    priority?: string;
+    category?: string;
+    search?: string;
+    limit?: number;
+    offset?: number;
+  } = {}): Promise<{ tickets: TicketWithRelations[]; total: number }> {
     const {
       status,
       team,
@@ -190,7 +200,7 @@ export class DatabaseStorage implements IStorage {
     } = filters;
 
     let query = db.select().from(tickets);
-    let conditions = [];
+    let conditions: any[] = [];
 
     if (status) conditions.push(eq(tickets.status, status));
     if (team) conditions.push(eq(tickets.team, team));
@@ -209,7 +219,7 @@ export class DatabaseStorage implements IStorage {
     }
 
     if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+      query = query.where(and(...conditions)) as any;
     }
 
     const totalQuery = await db
@@ -217,7 +227,7 @@ export class DatabaseStorage implements IStorage {
       .from(tickets)
       .where(conditions.length > 0 ? and(...conditions) : undefined);
 
-    const ticketsData = await query
+    const ticketsData = await (query as any)
       .orderBy(desc(tickets.createdAt))
       .limit(limit)
       .offset(offset);
@@ -251,7 +261,7 @@ export class DatabaseStorage implements IStorage {
   async updateTicket(ticketData: UpdateTicket): Promise<Ticket> {
     const updateData: any = { ...ticketData, updatedAt: new Date() };
     
-    if (ticketData.status === "resolved" && !ticketData.resolvedAt) {
+    if (ticketData.status === "resolved") {
       updateData.resolvedAt = new Date();
     }
 

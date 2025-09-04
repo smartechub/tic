@@ -7,6 +7,7 @@ export interface DashboardStats {
 
 export interface TeamPerformance {
   id: string;
+  email: string;
   firstName: string;
   lastName: string;
   role: string;
