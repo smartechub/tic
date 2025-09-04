@@ -1,0 +1,72 @@
+You are an expert full-stack developer. Build me a complete **IT Ticketing Tool** (helpdesk system) for my organization’s IT Support team.  
+We support both **Field Team** and **Head Office (HO) Team**. Currently, we track issues manually, but now we need a proper system.
+
+### Requirements:
+
+#### Tech Stack
+- Backend: Python (Flask or FastAPI) OR Node.js (Express) – choose whichever is best for speed.
+- Frontend: React.js with TailwindCSS for clean UI (or simple Bootstrap if easier).
+- Database: PostgreSQL or SQLite (start with SQLite, but allow easy migration to PostgreSQL).
+- Deployment: Should run locally first, but can be later deployed on cloud (Replit, AWS, or similar).
+
+#### Core Features
+1. **User Authentication**
+   - Login/Logout (username, password).
+   - Roles:  
+     - **Admin** (full control, manage tickets & users).  
+     - **IT Support Agent** (can update/resolve tickets).  
+     - **Employee (Requester)** (can raise/view their tickets).  
+
+2. **Ticket Management**
+   - Create new ticket (fields: title, description, category, priority, team [Field/HO], attachments allowed).
+   - Ticket auto-generates a **unique ID**.
+   - Ticket status: **Open, In Progress, On Hold, Resolved, Closed**.
+   - Assign ticket to a support agent (manually by Admin or auto-assign round robin).
+   - SLA timers (show pending time).
+
+3. **Dashboard**
+   - Admin view: All tickets with filters (by status, priority, team, agent).
+   - Agent view: Assigned tickets, pending tickets.
+   - Employee view: Tickets they raised.
+
+4. **Notifications**
+   - Email notifications (optional: can be added later).
+   - In-app notification when ticket status changes.
+
+5. **Search & Filter**
+   - Search by Ticket ID, title, employee name, or category.
+   - Filter by status, date, team (Field/HO), and priority.
+
+6. **Reports**
+   - Export all tickets to CSV/Excel.
+   - Summary dashboard: total tickets, open tickets, resolved tickets, average resolution time.
+
+7. **User Management**
+   - Admin can add/remove users (employees, IT agents).
+   - Password reset.
+
+8. **UI/UX**
+   - Clean and simple dashboard.
+   - Tickets displayed in a table with pagination.
+   - Modal popups for ticket details.
+   - Responsive (mobile-friendly).
+
+#### Advanced Features (if possible)
+- Comment section inside each ticket (for back-and-forth updates).
+- File uploads (logs, screenshots, PDFs).
+- Tagging system (e.g., "Network", "Hardware", "Software").
+- Role-based dashboard customization.
+- API endpoints for future mobile app integration.
+
+#### Deliverables
+- Complete working code with frontend + backend + database.
+- Instructions for running locally (install, run, login with default admin).
+- Sample data (some users + tickets preloaded).
+- Ensure security (hashed passwords, input validation).
+
+### Example User Roles
+- Admin: `admin@company.com / admin123`
+- IT Agent: `agent@company.com / agent123`
+- Employee: `user@company.com / user123`
+
+Now build the **full project** with all the above features, structured properly, production-ready, and running locally on Replit. 
