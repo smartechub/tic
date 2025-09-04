@@ -308,10 +308,27 @@ export default function TicketDetailsModal({ ticket, isOpen, onClose, onUpdate }
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Team:</span>
-                    <span className="font-medium" data-testid="text-ticket-team">
-                      {ticket.team === "field" ? "Field Team" : "Head Office"}
+                    <span className="text-gray-600">Department:</span>
+                    <span className="font-medium" data-testid="text-ticket-department">
+                      {ticket.department === "field" ? "Field Team" : "Head Office"}
                     </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Employee:</span>
+                    <span className="font-medium" data-testid="text-ticket-employee">
+                      {ticket.employeeName} ({ticket.employeeId})
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Contact:</span>
+                    <div className="text-right">
+                      <div className="font-medium" data-testid="text-ticket-email">
+                        {ticket.emailId}
+                      </div>
+                      <div className="text-xs text-gray-500" data-testid="text-ticket-mobile">
+                        {ticket.mobileNumber}
+                      </div>
+                    </div>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Priority:</span>

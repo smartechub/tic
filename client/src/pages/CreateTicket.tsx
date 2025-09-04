@@ -18,8 +18,16 @@ import { insertTicketSchema } from "@shared/schema";
 import { z } from "zod";
 import FileUpload from "@/components/ui/file-upload";
 
-const createTicketSchema = insertTicketSchema.extend({
-  tags: z.string().optional(),
+const createTicketSchema = z.object({
+  employeeId: z.string().min(1, "Employee ID is required"),
+  employeeName: z.string().min(1, "Employee name is required"),
+  mobileNumber: z.string().min(1, "Mobile number is required"),
+  emailId: z.string().email("Valid email is required"),
+  title: z.string().min(1, "Title is required"),
+  description: z.string().min(1, "Description is required"),
+  category: z.string().min(1, "Category is required"),
+  priority: z.string().default("medium"),
+  department: z.string().min(1, "Department is required"),
   urgentNotification: z.boolean().optional(),
 });
 
@@ -49,12 +57,15 @@ export default function CreateTicket() {
   const form = useForm<CreateTicketForm>({
     resolver: zodResolver(createTicketSchema),
     defaultValues: {
+      employeeId: "",
+      employeeName: "",
+      mobileNumber: "",
+      emailId: "",
       title: "",
       description: "",
       category: "",
       priority: "medium",
-      team: "",
-      tags: "",
+      department: "",
       urgentNotification: false,
     },
   });
@@ -64,7 +75,6 @@ export default function CreateTicket() {
       // Create ticket first
       const ticketData = {
         ...data,
-        tags: data.tags ? data.tags.split(",").map(tag => tag.trim()) : [],
       };
       delete ticketData.urgentNotification;
       
@@ -138,6 +148,79 @@ export default function CreateTicket() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FormField
                     control={form.control}
+                    name="employeeId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Employee ID</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter employee ID"
+                            {...field}
+                            data-testid="input-employee-id"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="employeeName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Employee Name</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter employee name"
+                            {...field}
+                            data-testid="input-employee-name"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="mobileNumber"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Mobile Number</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter mobile number"
+                            {...field}
+                            data-testid="input-mobile-number"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="emailId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email ID</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter email address"
+                            type="email"
+                            {...field}
+                            data-testid="input-email-id"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
                     name="title"
                     render={({ field }) => (
                       <FormItem>
@@ -207,14 +290,14 @@ export default function CreateTicket() {
                   
                   <FormField
                     control={form.control}
-                    name="team"
+                    name="department"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Team</FormLabel>
+                        <FormLabel>Department</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger data-testid="select-ticket-team">
-                              <SelectValue placeholder="Select team" />
+                            <SelectTrigger data-testid="select-ticket-department">
+                              <SelectValue placeholder="Select department" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -253,25 +336,6 @@ export default function CreateTicket() {
                   <FileUpload files={files} onFilesChange={setFiles} />
                 </div>
                 
-                {/* Tags Section */}
-                <FormField
-                  control={form.control}
-                  name="tags"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Tags</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Enter tags separated by commas (e.g., windows, outlook, vpn)"
-                          {...field}
-                          data-testid="input-ticket-tags"
-                        />
-                      </FormControl>
-                      <p className="text-xs text-gray-500">Add relevant tags to help categorize and search for this ticket later.</p>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
                 
                 <div className="flex items-center justify-between pt-4 border-t border-gray-200">
                   <FormField

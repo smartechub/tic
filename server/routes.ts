@@ -7,7 +7,10 @@ import {
   updateTicketSchema,
   insertCommentSchema,
   updateUserSchema,
+  insertSmtpSettingsSchema,
+  updateSmtpSettingsSchema,
 } from "@shared/schema";
+import { emailService } from "./emailService";
 import { z } from "zod";
 import multer from "multer";
 import path from "path";
@@ -148,6 +151,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         createdById: req.user.claims.sub,
       });
       const ticket = await storage.createTicket(ticketData);
+      
+      // Send email notification for urgent tickets
+      if (ticket.priority === "urgent" && req.body.urgentNotification) {
+        await emailService.sendUrgentTicketNotification(ticket);
+      }
+      
       res.json(ticket);
     } catch (error) {
       console.error("Error creating ticket:", error);
@@ -328,7 +337,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ticket.status,
         ticket.priority,
         ticket.category,
-        ticket.team,
+        ticket.department,
         `${ticket.createdBy.firstName} ${ticket.createdBy.lastName}`,
         ticket.assignedTo ? `${ticket.assignedTo.firstName} ${ticket.assignedTo.lastName}` : "",
         ticket.createdAt?.toISOString(),
@@ -345,6 +354,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error exporting tickets:", error);
       res.status(500).json({ message: "Failed to export tickets" });
+    }
+  });
+
+  // SMTP Settings routes (Admin only)
+  app.get("/api/smtp-settings", isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== "admin") {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const settings = await storage.getSmtpSettings();
+      res.json(settings);
+    } catch (error) {
+      console.error("Error fetching SMTP settings:", error);
+      res.status(500).json({ message: "Failed to fetch SMTP settings" });
+    }
+  });
+
+  app.post("/api/smtp-settings", isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== "admin") {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const settingsData = insertSmtpSettingsSchema.parse(req.body);
+      const settings = await storage.saveSmtpSettings(settingsData);
+      res.json(settings);
+    } catch (error) {
+      console.error("Error saving SMTP settings:", error);
+      res.status(500).json({ message: "Failed to save SMTP settings" });
+    }
+  });
+
+  app.put("/api/smtp-settings", isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== "admin") {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const settingsData = updateSmtpSettingsSchema.parse(req.body);
+      const settings = await storage.updateSmtpSettings(settingsData);
+      res.json(settings);
+    } catch (error) {
+      console.error("Error updating SMTP settings:", error);
+      res.status(500).json({ message: "Failed to update SMTP settings" });
+    }
+  });
+
+  app.post("/api/smtp-settings/test", isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== "admin") {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      if (!user.email) {
+        return res.status(400).json({ message: "User email not found" });
+      }
+
+      const success = await emailService.testEmail(user.email);
+      if (success) {
+        res.json({ message: "Test email sent successfully" });
+      } else {
+        res.status(500).json({ message: "Failed to send test email" });
+      }
+    } catch (error) {
+      console.error("Error sending test email:", error);
+      res.status(500).json({ message: "Failed to send test email" });
     }
   });
 

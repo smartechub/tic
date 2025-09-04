@@ -174,12 +174,12 @@ export default function Tickets() {
                 </SelectContent>
               </Select>
 
-              <Select value={filters.team} onValueChange={(value) => handleFilterChange("team", value)}>
-                <SelectTrigger className="w-32" data-testid="select-team-filter">
-                  <SelectValue placeholder="All Teams" />
+              <Select value={filters.department} onValueChange={(value) => handleFilterChange("department", value)}>
+                <SelectTrigger className="w-32" data-testid="select-department-filter">
+                  <SelectValue placeholder="All Departments" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Teams</SelectItem>
+                  <SelectItem value="all">All Departments</SelectItem>
                   <SelectItem value="field">Field Team</SelectItem>
                   <SelectItem value="ho">Head Office</SelectItem>
                 </SelectContent>
@@ -208,7 +208,8 @@ export default function Tickets() {
                       <TableHead>Title</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead>Priority</TableHead>
-                      <TableHead>Team</TableHead>
+                      <TableHead>Employee</TableHead>
+                      <TableHead>Department</TableHead>
                       <TableHead>Assigned To</TableHead>
                       <TableHead>Created</TableHead>
                       <TableHead>Actions</TableHead>
@@ -232,7 +233,13 @@ export default function Tickets() {
                         <TableCell className={getPriorityClass(ticket.priority)}>
                           {ticket.priority.charAt(0).toUpperCase() + ticket.priority.slice(1)}
                         </TableCell>
-                        <TableCell>{ticket.team === "field" ? "Field Team" : "Head Office"}</TableCell>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium text-sm">{ticket.employeeName}</p>
+                            <p className="text-gray-500 text-xs">{ticket.employeeId}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>{ticket.department === "field" ? "Field Team" : "Head Office"}</TableCell>
                         <TableCell>
                           {ticket.assignedTo ? `${ticket.assignedTo.firstName} ${ticket.assignedTo.lastName}` : "Unassigned"}
                         </TableCell>

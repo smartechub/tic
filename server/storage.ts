@@ -3,6 +3,7 @@ import {
   tickets,
   ticketComments,
   ticketAttachments,
+  smtpSettings,
   type User,
   type UpsertUser,
   type Ticket,
@@ -15,6 +16,9 @@ import {
   type InsertAttachment,
   type UserWithStats,
   type UpdateUser,
+  type SmtpSettings,
+  type InsertSmtpSettings,
+  type UpdateSmtpSettings,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, like, count, sql } from "drizzle-orm";
@@ -34,7 +38,7 @@ export interface IStorage {
   getTicket(id: number): Promise<TicketWithRelations | undefined>;
   getTickets(filters?: {
     status?: string;
-    team?: string;
+    department?: string;
     assignedToId?: string;
     createdById?: string;
     priority?: string;
@@ -70,6 +74,11 @@ export interface IStorage {
     avgResolutionTime: number;
     successRate: number;
   }[]>;
+  
+  // SMTP Settings
+  getSmtpSettings(): Promise<SmtpSettings | undefined>;
+  saveSmtpSettings(settings: InsertSmtpSettings): Promise<SmtpSettings>;
+  updateSmtpSettings(settings: UpdateSmtpSettings): Promise<SmtpSettings>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -104,7 +113,7 @@ export class DatabaseStorage implements IStorage {
         lastName: users.lastName,
         profileImageUrl: users.profileImageUrl,
         role: users.role,
-        team: users.team,
+        team: users.department,
         isActive: users.isActive,
         createdAt: users.createdAt,
         updatedAt: users.updatedAt,
@@ -379,7 +388,7 @@ export class DatabaseStorage implements IStorage {
         lastName: users.lastName,
         profileImageUrl: users.profileImageUrl,
         role: users.role,
-        team: users.team,
+        team: users.department,
         isActive: users.isActive,
         createdAt: users.createdAt,
         updatedAt: users.updatedAt,
@@ -411,6 +420,36 @@ export class DatabaseStorage implements IStorage {
       .from(tickets)
       .groupBy(tickets.category)
       .orderBy(desc(count(tickets.id)));
+  }
+
+  // SMTP Settings
+  async getSmtpSettings(): Promise<SmtpSettings | undefined> {
+    const [settings] = await db.select().from(smtpSettings);
+    return settings;
+  }
+
+  async saveSmtpSettings(settingsData: InsertSmtpSettings): Promise<SmtpSettings> {
+    const [settings] = await db
+      .insert(smtpSettings)
+      .values(settingsData)
+      .onConflictDoUpdate({
+        target: smtpSettings.id,
+        set: {
+          ...settingsData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return settings;
+  }
+
+  async updateSmtpSettings(settingsData: UpdateSmtpSettings): Promise<SmtpSettings> {
+    const [settings] = await db
+      .update(smtpSettings)
+      .set({ ...settingsData, updatedAt: new Date() })
+      .where(eq(smtpSettings.id, 1))
+      .returning();
+    return settings;
   }
 }
 

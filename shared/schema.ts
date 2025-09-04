@@ -33,7 +33,7 @@ export const users = pgTable("users", {
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
   role: varchar("role").notNull().default("employee"), // admin, agent, employee
-  team: varchar("team"), // field, ho
+  department: varchar("department"), // field, ho
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -43,13 +43,16 @@ export const users = pgTable("users", {
 export const tickets = pgTable("tickets", {
   id: serial("id").primaryKey(),
   ticketId: varchar("ticket_id").notNull().unique(), // TK-2024-001 format
+  employeeId: varchar("employee_id").notNull(),
+  employeeName: varchar("employee_name").notNull(),
+  mobileNumber: varchar("mobile_number").notNull(),
+  emailId: varchar("email_id").notNull(),
   title: varchar("title").notNull(),
   description: text("description").notNull(),
   category: varchar("category").notNull(), // hardware, software, network, security, email, access, other
   priority: varchar("priority").notNull().default("medium"), // low, medium, high, urgent
   status: varchar("status").notNull().default("open"), // open, in-progress, on-hold, resolved, closed
-  team: varchar("team").notNull(), // field, ho
-  tags: text("tags").array(), // array of tags
+  department: varchar("department").notNull(), // field, ho
   createdById: varchar("created_by_id").notNull().references(() => users.id),
   assignedToId: varchar("assigned_to_id").references(() => users.id),
   resolvedAt: timestamp("resolved_at"),
@@ -76,6 +79,20 @@ export const ticketAttachments = pgTable("ticket_attachments", {
   size: integer("size").notNull(),
   uploadedById: varchar("uploaded_by_id").notNull().references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+// SMTP Settings table
+export const smtpSettings = pgTable("smtp_settings", {
+  id: serial("id").primaryKey(),
+  smtpHost: varchar("smtp_host").notNull(),
+  smtpPort: integer("smtp_port").notNull(),
+  smtpUser: varchar("smtp_user").notNull(),
+  smtpPassword: varchar("smtp_password").notNull(),
+  fromEmail: varchar("from_email").notNull(),
+  fromName: varchar("from_name").notNull(),
+  isEnabled: boolean("is_enabled").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // Relations
@@ -152,6 +169,14 @@ export const insertAttachmentSchema = createInsertSchema(ticketAttachments).omit
   createdAt: true,
 });
 
+export const insertSmtpSettingsSchema = createInsertSchema(smtpSettings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const updateSmtpSettingsSchema = insertSmtpSettingsSchema.partial();
+
 export const updateUserSchema = createInsertSchema(users).partial().extend({
   id: z.string(),
 });
@@ -167,6 +192,9 @@ export type TicketComment = typeof ticketComments.$inferSelect;
 export type InsertAttachment = z.infer<typeof insertAttachmentSchema>;
 export type TicketAttachment = typeof ticketAttachments.$inferSelect;
 export type UpdateUser = z.infer<typeof updateUserSchema>;
+export type InsertSmtpSettings = z.infer<typeof insertSmtpSettingsSchema>;
+export type UpdateSmtpSettings = z.infer<typeof updateSmtpSettingsSchema>;
+export type SmtpSettings = typeof smtpSettings.$inferSelect;
 
 // Extended types with relations
 export type TicketWithRelations = Ticket & {

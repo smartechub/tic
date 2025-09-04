@@ -11,6 +11,7 @@ import Tickets from "@/pages/Tickets";
 import CreateTicket from "@/pages/CreateTicket";
 import UserManagement from "@/pages/UserManagement";
 import Reports from "@/pages/Reports";
+import Settings from "@/pages/Settings";
 import Layout from "@/components/Layout";
 
 function Router() {
@@ -38,6 +39,7 @@ function Router() {
           <Route path="/create-ticket" component={CreateTicket} />
           <Route path="/users" component={UserManagement} />
           <Route path="/reports" component={Reports} />
+          <Route path="/settings" component={Settings} />
         </Layout>
       )}
       <Route component={NotFound} />
